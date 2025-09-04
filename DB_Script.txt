@@ -1,0 +1,32 @@
+CREATE TABLE inventory ( 
+id INT AUTO_INCREMENT PRIMARY KEY, 
+product_id INT NOT NULL, 
+change_type ENUM('in','out') NOT NULL,
+ quantity INT NOT NULL, 
+ remarks VARCHAR(255) NULL, 
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+ FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE 
+);
+
+CREATE TABLE IF NOT EXISTS contact_message (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name varchar(150) NOT NULL,
+        email varchar(200) NOT NULL,
+        subject varchar(200) NOT NULL,
+        message TEXT NULL,
+        is_replied TINYINT(1) DEFAULT 0,
+        reply_text TEXT DEFAULT NULL,
+        replied_at DATETIME DEFAULT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_contact_email ON contact_message(email);
+CREATE INDEX idx_contact_is_replied ON contact_message(is_replied);
+
+CREATE TABLE carts (id int AUTO_INCREMENT PRIMARY KEY, user_id int not null, status ENUM('open','ordered') DEFAULT 'open', created_at datetime DEFAULT CURRENT_TIMESTAMP, updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP);
+
+create table cart_items (id int AUTO_INCREMENT PRIMARY KEY, cart_id int not null, product_id int not null, qty int not null, unit_price decimal(10,2) not null DEFAULT 0.00, created_at datetime DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uniq_cart_product (cart_id, product_id));
+
+create table coupons (id int AUTO_INCREMENT PRIMARY KEY, code varchar(64) not null, discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0.00, scope ENUM('all','product') NOT NULL DEFAULT 'all', status ENUM('active','inactive') NOT NULL DEFAULT 'active', start_date DATE NULL, end_date DATE null, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, unique key uniq_code (code));
+
+create table coupon_products (id int AUTO_INCREMENT PRIMARY KEY, coupon_id int not null, product_id int not null, UNIQUE KEY uniq_coupon_product(coupon_id, product_id), FOREIGN KEY (coupon_id) REFERENCES coupons(id) ON DELETE CASCADE);
